@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text;
 
 namespace AudioGenerator
@@ -16,7 +17,7 @@ namespace AudioGenerator
         private const string Autor = "Jan Šindler";
 
         /// <summary>Verze aplikace odpovídající aktuální etapě vývoje.</summary>
-        private const string Verze = "0.1";
+        private const string Verze = "0.2";
 
         /// <summary>
         /// Vstupní bod aplikace. Nastaví kódování konzole, zobrazí uvítání
@@ -86,21 +87,98 @@ namespace AudioGenerator
         }
 
         /// <summary>
-        /// Spustí průvodce generováním zvuku. V této etapě slouží jako připravené
-        /// rozhraní, které bude v dalších etapách doplněno o volbu wavetablu a efektů.
+        /// Provede uživatele vytvořením zvuku: umožní zvolit wavetable, výšku tónu
+        /// a délku, ze kterých následně vygeneruje odpovídající zvukový signál.
         /// </summary>
         private static void SpustitPruvodce()
         {
             ZobrazNadpis("PRŮVODCE GENEROVÁNÍM ZVUKU");
 
-            Console.WriteLine("Tato část aplikace je připravena pro další etapu vývoje.");
-            Console.WriteLine("V průvodci bude možné zvolit:");
-            Console.WriteLine("  - typ wavetablu a výšku tónu,");
-            Console.WriteLine("  - řetězec úprav zvuku (ozvěna, simulace prostoru, ekvalizér),");
-            Console.WriteLine("  - výsledné uložení zvuku do souboru .wav.");
+            Console.WriteLine("Krok 1 ze 3: volba wavetablu");
+            Wavetable wavetable = NactiWavetable();
+
             Console.WriteLine();
+            Console.WriteLine("Krok 2 ze 3: volba výšky tónu");
+            double frekvence = NactiFrekvenci();
+
+            Console.WriteLine();
+            Console.WriteLine("Krok 3 ze 3: volba délky tónu");
+            double delka = NactiDesetinneCislo(0.1, 10.0, "Délka tónu v sekundách (0,1-10): ");
+
+            double[] vzorky = ToneGenerator.VygenerujTon(wavetable, frekvence, delka);
+
+            Console.WriteLine();
+            ZobrazNadpis("VÝSLEDEK GENEROVÁNÍ");
+            ZapisZpravu($"Wavetable: {WavetableFactory.Nazev(wavetable)}");
+            ZapisZpravu($"Výška tónu: {frekvence:F2} Hz");
+            ZapisZpravu($"Délka: {delka:F2} s");
+            ZapisZpravu($"Počet vzorků: {vzorky.Length} (vzorkovací frekvence {ToneGenerator.VzorkovaciFrekvence} Hz)");
+            Console.WriteLine();
+            Console.WriteLine("Uložení zvuku do souboru .wav bude doplněno v další etapě.");
 
             CekejNaEnter();
+        }
+
+        /// <summary>
+        /// Zobrazí nabídku wavetablů a načte volbu uživatele.
+        /// </summary>
+        /// <returns>Zvolený typ wavetablu.</returns>
+        private static Wavetable NactiWavetable()
+        {
+            Console.WriteLine("Dostupné wavetably:");
+            Console.WriteLine("  1 - Sinus");
+            Console.WriteLine("  2 - Obdélník");
+            Console.WriteLine("  3 - Trojúhelník");
+            Console.WriteLine("  4 - Pila");
+
+            int volba = NactiVolbu(1, 4, "Wavetable");
+            return (Wavetable)(volba - 1);
+        }
+
+        /// <summary>
+        /// Načte výšku tónu. Uživatel může zvolit notu ze seznamu,
+        /// nebo zadat frekvenci přímo v hertzích.
+        /// </summary>
+        /// <returns>Frekvence tónu v hertzích.</returns>
+        private static double NactiFrekvenci()
+        {
+            Console.WriteLine("  1 - Vybrat notu ze seznamu");
+            Console.WriteLine("  2 - Zadat frekvenci přímo v Hz");
+
+            int volba = NactiVolbu(1, 2, "Způsob zadání");
+
+            if (volba == 1)
+            {
+                return NactiNotu();
+            }
+
+            return NactiDesetinneCislo(20.0, 20000.0, "Frekvence v Hz (20-20000): ");
+        }
+
+        /// <summary>
+        /// Zobrazí seznam not a načte od uživatele notu a oktávu,
+        /// ze kterých vypočítá odpovídající frekvenci.
+        /// </summary>
+        /// <returns>Frekvence zvolené noty v hertzích.</returns>
+        private static double NactiNotu()
+        {
+            Console.WriteLine("Nabídka not:");
+            for (int i = 0; i < Noty.NazvyNot.Length; i++)
+            {
+                Console.Write($"  {i + 1,2} = {Noty.NazvyNot[i],-2}   ");
+                if ((i + 1) % 4 == 0)
+                {
+                    Console.WriteLine();
+                }
+            }
+
+            Console.WriteLine();
+            int indexNoty = NactiVolbu(1, 12, "Nota") - 1;
+            int oktava = NactiVolbu(0, 8, "Oktáva");
+
+            double frekvence = Noty.Frekvence(indexNoty, oktava);
+            ZapisZpravu($"Zvolená nota {Noty.NazvyNot[indexNoty]}{oktava} odpovídá {frekvence:F2} Hz.");
+            return frekvence;
         }
 
         /// <summary>
@@ -141,12 +219,13 @@ namespace AudioGenerator
         /// </summary>
         /// <param name="minimum">Nejnižší povolená hodnota.</param>
         /// <param name="maximum">Nejvyšší povolená hodnota.</param>
+        /// <param name="vyzva">Text výzvy zobrazený před zadáním hodnoty.</param>
         /// <returns>Platná volba uživatele v zadaném rozsahu.</returns>
-        private static int NactiVolbu(int minimum, int maximum)
+        private static int NactiVolbu(int minimum, int maximum, string vyzva = "Vaše volba")
         {
             while (true)
             {
-                Console.Write($"Vaše volba ({minimum}-{maximum}): ");
+                Console.Write($"{vyzva} ({minimum}-{maximum}): ");
                 string? vstup = Console.ReadLine();
 
                 if (int.TryParse(vstup, out int volba) && volba >= minimum && volba <= maximum)
@@ -155,6 +234,31 @@ namespace AudioGenerator
                 }
 
                 ZapisChybu($"Neplatný vstup. Zadejte celé číslo v rozsahu {minimum} až {maximum}.");
+            }
+        }
+
+        /// <summary>
+        /// Načte od uživatele desetinné číslo a ověří, že leží v povoleném rozsahu.
+        /// Přijímá jak desetinnou tečku, tak desetinnou čárku.
+        /// </summary>
+        /// <param name="minimum">Nejnižší povolená hodnota.</param>
+        /// <param name="maximum">Nejvyšší povolená hodnota.</param>
+        /// <param name="vyzva">Text výzvy zobrazený před zadáním hodnoty.</param>
+        /// <returns>Platná hodnota uživatele v zadaném rozsahu.</returns>
+        private static double NactiDesetinneCislo(double minimum, double maximum, string vyzva)
+        {
+            while (true)
+            {
+                Console.Write(vyzva);
+                string vstup = (Console.ReadLine() ?? string.Empty).Replace(',', '.');
+
+                if (double.TryParse(vstup, NumberStyles.Float, CultureInfo.InvariantCulture, out double hodnota)
+                    && hodnota >= minimum && hodnota <= maximum)
+                {
+                    return hodnota;
+                }
+
+                ZapisChybu($"Neplatný vstup. Zadejte číslo v rozsahu {minimum} až {maximum}.");
             }
         }
 
