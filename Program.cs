@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.IO;
 using System.Text;
 
 namespace AudioGenerator
@@ -17,7 +18,13 @@ namespace AudioGenerator
         private const string Autor = "Jan Šindler";
 
         /// <summary>Verze aplikace odpovídající aktuální etapě vývoje.</summary>
-        private const string Verze = "0.3";
+        private const string Verze = "1.0";
+
+        /// <summary>Cílová úroveň špičky výstupního zvuku v dBFS.</summary>
+        private const double CilovaUrovenDbfs = -3.0;
+
+        /// <summary>Název složky, do které se ukládají vygenerované zvukové soubory.</summary>
+        private const string SlozkaVystupu = "vystup";
 
         /// <summary>
         /// Vstupní bod aplikace. Nastaví kódování konzole, zobrazí uvítání
@@ -94,31 +101,49 @@ namespace AudioGenerator
         {
             ZobrazNadpis("PRŮVODCE GENEROVÁNÍM ZVUKU");
 
-            Console.WriteLine("Krok 1 ze 4: volba wavetablu");
+            Console.WriteLine("Krok 1 z 5: volba wavetablu");
             Wavetable wavetable = NactiWavetable();
 
             Console.WriteLine();
-            Console.WriteLine("Krok 2 ze 4: volba výšky tónu");
+            Console.WriteLine("Krok 2 z 5: volba výšky tónu");
             double frekvence = NactiFrekvenci();
 
             Console.WriteLine();
-            Console.WriteLine("Krok 3 ze 4: volba délky tónu");
+            Console.WriteLine("Krok 3 z 5: volba délky tónu");
             double delka = NactiDesetinneCislo(0.1, 10.0, "Délka tónu v sekundách (0,1-10): ");
 
             double[] vzorky = ToneGenerator.VygenerujTon(wavetable, frekvence, delka);
 
             Console.WriteLine();
-            Console.WriteLine("Krok 4 ze 4: úpravy zvuku");
+            Console.WriteLine("Krok 4 z 5: úpravy zvuku");
             vzorky = ProvestUpravyZvuku(vzorky);
 
             Console.WriteLine();
+            Console.WriteLine("Krok 5 z 5: uložení zvuku");
+            vzorky = ZpracovaniSignalu.SoftLimiter(vzorky, 0.95);
+            vzorky = ZpracovaniSignalu.Normalizovat(vzorky, CilovaUrovenDbfs);
+
             ZobrazNadpis("VÝSLEDEK GENEROVÁNÍ");
             ZapisZpravu($"Wavetable: {WavetableFactory.Nazev(wavetable)}");
             ZapisZpravu($"Výška tónu: {frekvence:F2} Hz");
             ZapisZpravu($"Délka: {delka:F2} s");
             ZapisZpravu($"Počet vzorků: {vzorky.Length} (vzorkovací frekvence {ToneGenerator.VzorkovaciFrekvence} Hz)");
-            Console.WriteLine();
-            Console.WriteLine("Uložení zvuku do souboru .wav bude doplněno v další etapě.");
+            ZapisZpravu($"Výsledná úroveň špičky: {CilovaUrovenDbfs:F0} dBFS");
+
+            string nazevSouboru = NactiNazevSouboru();
+            Directory.CreateDirectory(SlozkaVystupu);
+            string cesta = Path.Combine(SlozkaVystupu, nazevSouboru);
+
+            try
+            {
+                WavWriter.Ulozit(cesta, vzorky);
+                Console.WriteLine();
+                ZapisZpravu($"Zvuk byl uložen do souboru: {Path.GetFullPath(cesta)}");
+            }
+            catch (IOException ex)
+            {
+                ZapisChybu($"Soubor se nepodařilo uložit: {ex.Message}");
+            }
 
             CekejNaEnter();
         }
@@ -363,6 +388,39 @@ namespace AudioGenerator
                 }
 
                 ZapisChybu($"Neplatný vstup. Zadejte číslo v rozsahu {minimum} až {maximum}.");
+            }
+        }
+
+        /// <summary>
+        /// Načte od uživatele název výstupního souboru a ověří jeho platnost.
+        /// Pokud název nemá příponu, doplní automaticky příponu .wav.
+        /// </summary>
+        /// <returns>Platný název souboru včetně přípony .wav.</returns>
+        private static string NactiNazevSouboru()
+        {
+            while (true)
+            {
+                Console.Write("Název souboru (např. ton1): ");
+                string nazev = (Console.ReadLine() ?? string.Empty).Trim();
+
+                if (nazev.Length == 0)
+                {
+                    ZapisChybu("Název souboru nesmí být prázdný.");
+                    continue;
+                }
+
+                if (nazev.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                {
+                    ZapisChybu("Název souboru obsahuje nepovolené znaky.");
+                    continue;
+                }
+
+                if (!nazev.EndsWith(".wav", StringComparison.OrdinalIgnoreCase))
+                {
+                    nazev += ".wav";
+                }
+
+                return nazev;
             }
         }
 
