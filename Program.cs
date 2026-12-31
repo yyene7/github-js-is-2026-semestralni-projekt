@@ -17,7 +17,7 @@ namespace AudioGenerator
         private const string Autor = "Jan Šindler";
 
         /// <summary>Verze aplikace odpovídající aktuální etapě vývoje.</summary>
-        private const string Verze = "0.2";
+        private const string Verze = "0.3";
 
         /// <summary>
         /// Vstupní bod aplikace. Nastaví kódování konzole, zobrazí uvítání
@@ -87,25 +87,29 @@ namespace AudioGenerator
         }
 
         /// <summary>
-        /// Provede uživatele vytvořením zvuku: umožní zvolit wavetable, výšku tónu
-        /// a délku, ze kterých následně vygeneruje odpovídající zvukový signál.
+        /// Provede uživatele vytvořením zvuku: umožní zvolit wavetable, výšku tónu,
+        /// délku a následně i řetězec úprav zvuku, ze kterých vygeneruje výsledný signál.
         /// </summary>
         private static void SpustitPruvodce()
         {
             ZobrazNadpis("PRŮVODCE GENEROVÁNÍM ZVUKU");
 
-            Console.WriteLine("Krok 1 ze 3: volba wavetablu");
+            Console.WriteLine("Krok 1 ze 4: volba wavetablu");
             Wavetable wavetable = NactiWavetable();
 
             Console.WriteLine();
-            Console.WriteLine("Krok 2 ze 3: volba výšky tónu");
+            Console.WriteLine("Krok 2 ze 4: volba výšky tónu");
             double frekvence = NactiFrekvenci();
 
             Console.WriteLine();
-            Console.WriteLine("Krok 3 ze 3: volba délky tónu");
+            Console.WriteLine("Krok 3 ze 4: volba délky tónu");
             double delka = NactiDesetinneCislo(0.1, 10.0, "Délka tónu v sekundách (0,1-10): ");
 
             double[] vzorky = ToneGenerator.VygenerujTon(wavetable, frekvence, delka);
+
+            Console.WriteLine();
+            Console.WriteLine("Krok 4 ze 4: úpravy zvuku");
+            vzorky = ProvestUpravyZvuku(vzorky);
 
             Console.WriteLine();
             ZobrazNadpis("VÝSLEDEK GENEROVÁNÍ");
@@ -117,6 +121,106 @@ namespace AudioGenerator
             Console.WriteLine("Uložení zvuku do souboru .wav bude doplněno v další etapě.");
 
             CekejNaEnter();
+        }
+
+        /// <summary>
+        /// Umožňuje postupně skládat úpravy zvuku do řetězce.
+        /// Uživatel může libovolnou úpravu použít opakovaně nebo řetězec ukončit.
+        /// </summary>
+        /// <param name="vzorky">Vstupní vzorky vygenerovaného tónu.</param>
+        /// <returns>Vzorky signálu po průchodu řetězcem úprav.</returns>
+        private static double[] ProvestUpravyZvuku(double[] vzorky)
+        {
+            bool upravovat = true;
+            while (upravovat)
+            {
+                Console.WriteLine();
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine("Dostupné úpravy zvuku:");
+                Console.ResetColor();
+                Console.WriteLine("  1 - Přidat ozvěnu");
+                Console.WriteLine("  2 - Přidat simulaci prostoru");
+                Console.WriteLine("  3 - Použít ekvalizér");
+                Console.WriteLine("  4 - Zvýraznit zvolené frekvenční pásmo");
+                Console.WriteLine("  0 - Dokončit úpravy");
+
+                int volba = NactiVolbu(0, 4, "Úprava");
+
+                switch (volba)
+                {
+                    case 1:
+                        vzorky = PouzijOzvenu(vzorky);
+                        break;
+                    case 2:
+                        vzorky = PouzijProstor(vzorky);
+                        break;
+                    case 3:
+                        vzorky = PouzijEkvalizer(vzorky);
+                        break;
+                    case 4:
+                        vzorky = PouzijZvyrazneni(vzorky);
+                        break;
+                    case 0:
+                        upravovat = false;
+                        break;
+                }
+
+                if (volba != 0)
+                {
+                    ZapisZpravu("Úprava byla použita a přidána do řetězce.");
+                }
+            }
+
+            return vzorky;
+        }
+
+        /// <summary>
+        /// Načte parametry ozvěny a použije ji na signál.
+        /// </summary>
+        /// <param name="vzorky">Vstupní vzorky signálu.</param>
+        /// <returns>Upravené vzorky signálu.</returns>
+        private static double[] PouzijOzvenu(double[] vzorky)
+        {
+            double zpozdeni = NactiDesetinneCislo(50.0, 1500.0, "Zpoždění ozvěny v ms (50-1500): ");
+            double opakovani = NactiDesetinneCislo(0.0, 0.9, "Míra opakování (0-0,9): ");
+            double zapojeni = NactiDesetinneCislo(0.0, 1.0, "Míra zapojení (0-1): ");
+            return Efekty.Ozvena(vzorky, zpozdeni, opakovani, zapojeni);
+        }
+
+        /// <summary>
+        /// Načte parametry simulace prostoru a použije ji na signál.
+        /// </summary>
+        /// <param name="vzorky">Vstupní vzorky signálu.</param>
+        /// <returns>Upravené vzorky signálu.</returns>
+        private static double[] PouzijProstor(double[] vzorky)
+        {
+            double velikost = NactiDesetinneCislo(0.0, 1.0, "Velikost prostoru (0-1): ");
+            double zapojeni = NactiDesetinneCislo(0.0, 1.0, "Míra zapojení (0-1): ");
+            return Efekty.Prostor(vzorky, velikost, zapojeni);
+        }
+
+        /// <summary>
+        /// Načte parametry ekvalizéru a použije ho na signál.
+        /// </summary>
+        /// <param name="vzorky">Vstupní vzorky signálu.</param>
+        /// <returns>Upravené vzorky signálu.</returns>
+        private static double[] PouzijEkvalizer(double[] vzorky)
+        {
+            double basyDb = NactiDesetinneCislo(-12.0, 12.0, "Zesílení basů v dB (-12 až 12): ");
+            double vyskyDb = NactiDesetinneCislo(-12.0, 12.0, "Zesílení výšek v dB (-12 až 12): ");
+            return Efekty.Ekvalizer(vzorky, basyDb, vyskyDb);
+        }
+
+        /// <summary>
+        /// Načte parametry zvýraznění frekvenčního pásma a použije je na signál.
+        /// </summary>
+        /// <param name="vzorky">Vstupní vzorky signálu.</param>
+        /// <returns>Upravené vzorky signálu.</returns>
+        private static double[] PouzijZvyrazneni(double[] vzorky)
+        {
+            double stredniFrekvence = NactiDesetinneCislo(100.0, 8000.0, "Střední frekvence pásma v Hz (100-8000): ");
+            double ziskDb = NactiDesetinneCislo(0.0, 12.0, "Míra zvýraznění v dB (0-12): ");
+            return Efekty.ZvyraznitPasmo(vzorky, stredniFrekvence, ziskDb);
         }
 
         /// <summary>
