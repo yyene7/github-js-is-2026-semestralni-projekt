@@ -1,0 +1,18 @@
+# Sestavené soubory a dočasné výstupy překladu
+bin/
+obj/
+
+# Uživatelské a integrované vývojové prostředí (IDE)
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Vygenerované zvukové soubory z běhu aplikace
+vystup/
+*.wav
+
+# Systémové soubory
+Thumbs.db
+.DS_Store
