@@ -5,31 +5,16 @@ using System.Text;
 
 namespace AudioGenerator
 {
-    /// <summary>
-    /// Hlavní třída konzolové aplikace pro generování zvuku z wavetablů.
-    /// Obsahuje vstupní bod programu, hlavní nabídku a pomocné metody pro komunikaci s uživatelem.
-    /// </summary>
+    // Hlavní třída aplikace: vstupní bod, hlavní nabídka a komunikace s uživatelem.
     internal static class Program
     {
-        /// <summary>Název aplikace zobrazený v hlavičce.</summary>
         private const string NazevAplikace = "AUDIO GENERATOR";
-
-        /// <summary>Jméno autora semestrální práce.</summary>
         private const string Autor = "Jan Šindler";
-
-        /// <summary>Verze aplikace odpovídající aktuální etapě vývoje.</summary>
         private const string Verze = "1.0";
-
-        /// <summary>Cílová úroveň špičky výstupního zvuku v dBFS.</summary>
         private const double CilovaUrovenDbfs = -3.0;
-
-        /// <summary>Název složky, do které se ukládají vygenerované zvukové soubory.</summary>
         private const string SlozkaVystupu = "vystup";
 
-        /// <summary>
-        /// Vstupní bod aplikace. Nastaví kódování konzole, zobrazí uvítání
-        /// a spustí hlavní smyčku nabídky, která umožňuje opakované použití programu.
-        /// </summary>
+        // Vstupní bod: nastaví kódování a spustí hlavní smyčku nabídky.
         private static void Main()
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -63,9 +48,7 @@ namespace AudioGenerator
             ZapisZpravu("Aplikace byla ukončena. Děkuji za použití.");
         }
 
-        /// <summary>
-        /// Zobrazí úvodní uvítací obrazovku s názvem a verzí aplikace.
-        /// </summary>
+        // Zobrazí úvodní uvítací obrazovku s názvem a verzí aplikace.
         private static void ZobrazUvitani()
         {
             VymazObrazovku();
@@ -78,9 +61,7 @@ namespace AudioGenerator
             Console.WriteLine();
         }
 
-        /// <summary>
-        /// Vypíše hlavní nabídku dostupných akcí.
-        /// </summary>
+        // Vypíše hlavní nabídku dostupných akcí.
         private static void ZobrazHlavniNabidku()
         {
             Console.WriteLine();
@@ -93,10 +74,7 @@ namespace AudioGenerator
             Console.WriteLine("  0 - Ukončit aplikaci");
         }
 
-        /// <summary>
-        /// Provede uživatele vytvořením zvuku: umožní zvolit wavetable, výšku tónu,
-        /// délku a následně i řetězec úprav zvuku, ze kterých vygeneruje výsledný signál.
-        /// </summary>
+        // Provede uživatele vytvořením zvuku (wavetable, výška, délka a úpravy).
         private static void SpustitPruvodce()
         {
             ZobrazNadpis("PRŮVODCE GENEROVÁNÍM ZVUKU");
@@ -148,12 +126,7 @@ namespace AudioGenerator
             CekejNaEnter();
         }
 
-        /// <summary>
-        /// Umožňuje postupně skládat úpravy zvuku do řetězce.
-        /// Uživatel může libovolnou úpravu použít opakovaně nebo řetězec ukončit.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky vygenerovaného tónu.</param>
-        /// <returns>Vzorky signálu po průchodu řetězcem úprav.</returns>
+        // Umožňuje skládat úpravy zvuku do řetězce (lze použít i opakovaně).
         private static double[] ProvestUpravyZvuku(double[] vzorky)
         {
             bool upravovat = true;
@@ -199,11 +172,7 @@ namespace AudioGenerator
             return vzorky;
         }
 
-        /// <summary>
-        /// Načte parametry ozvěny a použije ji na signál.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Načte parametry ozvěny a použije ji na signál.
         private static double[] PouzijOzvenu(double[] vzorky)
         {
             double zpozdeni = NactiDesetinneCislo(50.0, 1500.0, "Zpoždění ozvěny v ms (50-1500): ");
@@ -212,11 +181,7 @@ namespace AudioGenerator
             return Efekty.Ozvena(vzorky, zpozdeni, opakovani, zapojeni);
         }
 
-        /// <summary>
-        /// Načte parametry simulace prostoru a použije ji na signál.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Načte parametry simulace prostoru a použije ji na signál.
         private static double[] PouzijProstor(double[] vzorky)
         {
             double velikost = NactiDesetinneCislo(0.0, 1.0, "Velikost prostoru (0-1): ");
@@ -224,11 +189,7 @@ namespace AudioGenerator
             return Efekty.Prostor(vzorky, velikost, zapojeni);
         }
 
-        /// <summary>
-        /// Načte parametry ekvalizéru a použije ho na signál.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Načte parametry ekvalizéru a použije ho na signál.
         private static double[] PouzijEkvalizer(double[] vzorky)
         {
             double basyDb = NactiDesetinneCislo(-12.0, 12.0, "Zesílení basů v dB (-12 až 12): ");
@@ -236,11 +197,7 @@ namespace AudioGenerator
             return Efekty.Ekvalizer(vzorky, basyDb, vyskyDb);
         }
 
-        /// <summary>
-        /// Načte parametry zvýraznění frekvenčního pásma a použije je na signál.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Načte parametry zvýraznění frekvenčního pásma a použije je na signál.
         private static double[] PouzijZvyrazneni(double[] vzorky)
         {
             double stredniFrekvence = NactiDesetinneCislo(100.0, 8000.0, "Střední frekvence pásma v Hz (100-8000): ");
@@ -248,10 +205,7 @@ namespace AudioGenerator
             return Efekty.ZvyraznitPasmo(vzorky, stredniFrekvence, ziskDb);
         }
 
-        /// <summary>
-        /// Zobrazí nabídku wavetablů a načte volbu uživatele.
-        /// </summary>
-        /// <returns>Zvolený typ wavetablu.</returns>
+        // Zobrazí nabídku wavetablů a načte volbu uživatele.
         private static Wavetable NactiWavetable()
         {
             Console.WriteLine("Dostupné wavetably:");
@@ -264,11 +218,7 @@ namespace AudioGenerator
             return (Wavetable)(volba - 1);
         }
 
-        /// <summary>
-        /// Načte výšku tónu. Uživatel může zvolit notu ze seznamu,
-        /// nebo zadat frekvenci přímo v hertzích.
-        /// </summary>
-        /// <returns>Frekvence tónu v hertzích.</returns>
+        // Načte výšku tónu (nota ze seznamu nebo frekvence přímo v Hz).
         private static double NactiFrekvenci()
         {
             Console.WriteLine("  1 - Vybrat notu ze seznamu");
@@ -284,11 +234,7 @@ namespace AudioGenerator
             return NactiDesetinneCislo(20.0, 20000.0, "Frekvence v Hz (20-20000): ");
         }
 
-        /// <summary>
-        /// Zobrazí seznam not a načte od uživatele notu a oktávu,
-        /// ze kterých vypočítá odpovídající frekvenci.
-        /// </summary>
-        /// <returns>Frekvence zvolené noty v hertzích.</returns>
+        // Zobrazí seznam not a načte notu a oktávu; vrátí odpovídající frekvenci.
         private static double NactiNotu()
         {
             Console.WriteLine("Nabídka not:");
@@ -310,9 +256,7 @@ namespace AudioGenerator
             return frekvence;
         }
 
-        /// <summary>
-        /// Zobrazí krátkou nápovědu k ovládání aplikace.
-        /// </summary>
+        // Zobrazí krátkou nápovědu k ovládání aplikace.
         private static void ZobrazNapovedu()
         {
             ZobrazNadpis("NÁPOVĚDA");
@@ -326,9 +270,7 @@ namespace AudioGenerator
             CekejNaEnter();
         }
 
-        /// <summary>
-        /// Zobrazí základní informace o programu a jeho autorovi.
-        /// </summary>
+        // Zobrazí základní informace o programu a jeho autorovi.
         private static void ZobrazOProgramu()
         {
             ZobrazNadpis("O PROGRAMU");
@@ -342,14 +284,7 @@ namespace AudioGenerator
             CekejNaEnter();
         }
 
-        /// <summary>
-        /// Načte od uživatele celočíselnou volbu a ověří, že leží v povoleném rozsahu.
-        /// V případě neplatného vstupu výzvu opakuje.
-        /// </summary>
-        /// <param name="minimum">Nejnižší povolená hodnota.</param>
-        /// <param name="maximum">Nejvyšší povolená hodnota.</param>
-        /// <param name="vyzva">Text výzvy zobrazený před zadáním hodnoty.</param>
-        /// <returns>Platná volba uživatele v zadaném rozsahu.</returns>
+        // Načte celočíselnou volbu a ověří rozsah (při chybě výzvu opakuje).
         private static int NactiVolbu(int minimum, int maximum, string vyzva = "Vaše volba")
         {
             while (true)
@@ -366,14 +301,7 @@ namespace AudioGenerator
             }
         }
 
-        /// <summary>
-        /// Načte od uživatele desetinné číslo a ověří, že leží v povoleném rozsahu.
-        /// Přijímá jak desetinnou tečku, tak desetinnou čárku.
-        /// </summary>
-        /// <param name="minimum">Nejnižší povolená hodnota.</param>
-        /// <param name="maximum">Nejvyšší povolená hodnota.</param>
-        /// <param name="vyzva">Text výzvy zobrazený před zadáním hodnoty.</param>
-        /// <returns>Platná hodnota uživatele v zadaném rozsahu.</returns>
+        // Načte desetinné číslo a ověří rozsah (přijímá tečku i čárku).
         private static double NactiDesetinneCislo(double minimum, double maximum, string vyzva)
         {
             while (true)
@@ -391,11 +319,7 @@ namespace AudioGenerator
             }
         }
 
-        /// <summary>
-        /// Načte od uživatele název výstupního souboru a ověří jeho platnost.
-        /// Pokud název nemá příponu, doplní automaticky příponu .wav.
-        /// </summary>
-        /// <returns>Platný název souboru včetně přípony .wav.</returns>
+        // Načte název výstupního souboru a případně doplní příponu .wav.
         private static string NactiNazevSouboru()
         {
             while (true)
@@ -424,10 +348,7 @@ namespace AudioGenerator
             }
         }
 
-        /// <summary>
-        /// Vymaže obrazovku konzole. V případě, že výstup není směrován do
-        /// skutečné konzole, vymazání přeskočí, aby nedošlo k pádu programu.
-        /// </summary>
+        // Vymaže obrazovku; pokud je výstup přesměrován, vymazání přeskočí.
         private static void VymazObrazovku()
         {
             if (!Console.IsOutputRedirected)
@@ -436,10 +357,7 @@ namespace AudioGenerator
             }
         }
 
-        /// <summary>
-        /// Zobrazí jednoznačně oddělený nadpis zvolené sekce.
-        /// </summary>
-        /// <param name="text">Text nadpisu.</param>
+        // Zobrazí jednoznačně oddělený nadpis zvolené sekce.
         private static void ZobrazNadpis(string text)
         {
             Console.WriteLine();
@@ -450,10 +368,7 @@ namespace AudioGenerator
             Console.ResetColor();
         }
 
-        /// <summary>
-        /// Vypíše běžnou informativní zprávu zelenou barvou.
-        /// </summary>
-        /// <param name="text">Text zprávy.</param>
+        // Vypíše běžnou informativní zprávu zelenou barvou.
         private static void ZapisZpravu(string text)
         {
             Console.ForegroundColor = ConsoleColor.Green;
@@ -461,10 +376,7 @@ namespace AudioGenerator
             Console.ResetColor();
         }
 
-        /// <summary>
-        /// Vypíše chybové hlášení červenou barvou.
-        /// </summary>
-        /// <param name="text">Text chybového hlášení.</param>
+        // Vypíše chybové hlášení červenou barvou.
         private static void ZapisChybu(string text)
         {
             Console.ForegroundColor = ConsoleColor.Red;
@@ -472,9 +384,7 @@ namespace AudioGenerator
             Console.ResetColor();
         }
 
-        /// <summary>
-        /// Pozastaví běh programu a vyčká na stisk klávesy Enter.
-        /// </summary>
+        // Pozastaví běh programu a vyčká na stisk klávesy Enter.
         private static void CekejNaEnter()
         {
             Console.ForegroundColor = ConsoleColor.DarkGray;

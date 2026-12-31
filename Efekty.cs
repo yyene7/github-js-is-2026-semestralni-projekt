@@ -2,20 +2,11 @@ using System;
 
 namespace AudioGenerator
 {
-    /// <summary>
-    /// Obsahuje jednotlivé úpravy zvuku, které lze postupně skládat do řetězce.
-    /// Každá metoda přijímá pole vzorků a vrací nové pole upravených vzorků.
-    /// </summary>
+    // Jednotlivé úpravy zvuku, které lze skládat do řetězce.
+    // Každá metoda přijímá pole vzorků a vrací nové pole upravených vzorků.
     internal static class Efekty
     {
-        /// <summary>
-        /// Přidá k signálu ozvěnu (zpožděnou a postupně slábnoucí kopii signálu).
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <param name="zpozdeniMs">Zpoždění ozvěny v milisekundách.</param>
-        /// <param name="miraOpakovani">Míra opakování ozvěny v rozmezí 0 až 1.</param>
-        /// <param name="miraZapojeni">Poměr mezi původním a upraveným signálem v rozmezí 0 až 1.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Přidá k signálu ozvěnu (zpožděnou a slábnoucí kopii signálu).
         public static double[] Ozvena(double[] vzorky, double zpozdeniMs, double miraOpakovani, double miraZapojeni)
         {
             int zpozdeniVzorku = (int)Math.Round(zpozdeniMs / 1000.0 * ToneGenerator.VzorkovaciFrekvence);
@@ -29,13 +20,7 @@ namespace AudioGenerator
             return Smichat(vzorky, vystup, miraZapojeni);
         }
 
-        /// <summary>
-        /// Simuluje prostor pomocí několika postupně slábnoucích odrazů zvuku.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <param name="velikostProstoru">Velikost simulovaného prostoru v rozmezí 0 až 1.</param>
-        /// <param name="miraZapojeni">Poměr mezi původním a upraveným signálem v rozmezí 0 až 1.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Simuluje prostor pomocí několika postupně slábnoucích odrazů zvuku.
         public static double[] Prostor(double[] vzorky, double velikostProstoru, double miraZapojeni)
         {
             int zakladniZpozdeni = (int)Math.Round((20.0 + velikostProstoru * 120.0) / 1000.0 * ToneGenerator.VzorkovaciFrekvence);
@@ -58,14 +43,7 @@ namespace AudioGenerator
             return Smichat(vzorky, vystup, miraZapojeni);
         }
 
-        /// <summary>
-        /// Dvoupásmový ekvalizér. Signál rozdělí na nízké a vysoké frekvence
-        /// a každou část zesílí nebo zeslabí zadaným ziskem v decibelech.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <param name="ziskBasyDb">Zisk nízkých frekvencí v decibelech.</param>
-        /// <param name="ziskVyskyDb">Zisk vysokých frekvencí v decibelech.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Dvoupásmový ekvalizér: rozdělí signál na basy a výšky a každou část zesílí.
         public static double[] Ekvalizer(double[] vzorky, double ziskBasyDb, double ziskVyskyDb)
         {
             double koeficient = KoeficientDolniPropusti(800.0);
@@ -86,14 +64,7 @@ namespace AudioGenerator
             return vystup;
         }
 
-        /// <summary>
-        /// Zvýrazní vybrané frekvenční pásmo. Pásmo se získá rozdílem dvou
-        /// dolních propustí a jeho zesílená část se přičte k původnímu signálu.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <param name="stredniFrekvence">Střední frekvence zvýrazňovaného pásma v hertzích.</param>
-        /// <param name="ziskDb">Míra zvýraznění pásma v decibelech.</param>
-        /// <returns>Upravené vzorky signálu.</returns>
+        // Zvýrazní vybrané frekvenční pásmo (rozdíl dvou dolních propustí).
         public static double[] ZvyraznitPasmo(double[] vzorky, double stredniFrekvence, double ziskDb)
         {
             double horniMez = stredniFrekvence * 1.5;
@@ -119,13 +90,7 @@ namespace AudioGenerator
             return vystup;
         }
 
-        /// <summary>
-        /// Smíchá původní a upravený signál podle zadaného poměru.
-        /// </summary>
-        /// <param name="puvodni">Původní vzorky signálu.</param>
-        /// <param name="upraveny">Upravené vzorky signálu.</param>
-        /// <param name="miraZapojeni">Poměr upraveného signálu v rozmezí 0 až 1.</param>
-        /// <returns>Smíchané vzorky signálu.</returns>
+        // Smíchá původní a upravený signál podle zadaného poměru (0 až 1).
         private static double[] Smichat(double[] puvodni, double[] upraveny, double miraZapojeni)
         {
             double[] vystup = new double[puvodni.Length];
@@ -138,21 +103,13 @@ namespace AudioGenerator
             return vystup;
         }
 
-        /// <summary>
-        /// Vypočítá koeficient jednoduché jednopólové dolní propusti pro zadanou mezní frekvenci.
-        /// </summary>
-        /// <param name="mezniFrekvence">Mezní frekvence propusti v hertzích.</param>
-        /// <returns>Koeficient propusti.</returns>
+        // Vypočítá koeficient jednopólové dolní propusti pro zadanou mezní frekvenci.
         private static double KoeficientDolniPropusti(double mezniFrekvence)
         {
             return 1.0 - Math.Exp(-2.0 * Math.PI * mezniFrekvence / ToneGenerator.VzorkovaciFrekvence);
         }
 
-        /// <summary>
-        /// Převede zisk v decibelech na násobek amplitudy.
-        /// </summary>
-        /// <param name="decibely">Zisk v decibelech.</param>
-        /// <returns>Násobek amplitudy.</returns>
+        // Převede zisk v decibelech na násobek amplitudy.
         private static double DecibelyNaZisk(double decibely)
         {
             return Math.Pow(10.0, decibely / 20.0);

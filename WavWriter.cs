@@ -3,22 +3,13 @@ using System.IO;
 
 namespace AudioGenerator
 {
-    /// <summary>
-    /// Ukládá zvuková data do souboru ve formátu WAV (PCM, 16 bitů, jeden kanál).
-    /// </summary>
+    // Ukládá zvuková data do souboru WAV (PCM, 16 bitů, jeden kanál).
     internal static class WavWriter
     {
-        /// <summary>Počet bitů na jeden vzorek ve výstupním souboru.</summary>
         private const int BituNaVzorek = 16;
-
-        /// <summary>Počet zvukových kanálů ve výstupním souboru.</summary>
         private const short PocetKanalu = 1;
 
-        /// <summary>
-        /// Zapíše pole vzorků do souboru WAV. Hodnoty vzorků se očekávají v rozmezí -1 až 1.
-        /// </summary>
-        /// <param name="cesta">Cesta k souboru, do kterého se zvuk uloží.</param>
-        /// <param name="vzorky">Vzorky signálu v rozmezí -1 až 1.</param>
+        // Zapíše vzorky (rozmezí -1 až 1) do souboru WAV na zadané cestě.
         public static void Ulozit(string cesta, double[] vzorky)
         {
             using FileStream proud = new FileStream(cesta, FileMode.Create, FileAccess.Write);

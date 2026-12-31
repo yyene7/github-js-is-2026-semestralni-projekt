@@ -2,35 +2,19 @@ using System;
 
 namespace AudioGenerator
 {
-    /// <summary>
-    /// Typy základních periodických průběhů (wavetablů), ze kterých aplikace vychází.
-    /// </summary>
+    // Typy základních periodických průběhů (wavetablů).
     internal enum Wavetable
     {
-        /// <summary>Hladký sinusový průběh.</summary>
         Sinus,
-
-        /// <summary>Obdélníkový průběh s ostrými hranami.</summary>
         Obdelnik,
-
-        /// <summary>Trojúhelníkový průběh.</summary>
         Trojuhelnik,
-
-        /// <summary>Pilový průběh.</summary>
         Pila
     }
 
-    /// <summary>
-    /// Vypočítá hodnotu vzorku zvoleného wavetablu pro zadanou fázi průběhu.
-    /// </summary>
+    // Vypočítá hodnotu vzorku wavetablu pro zadanou fázi průběhu.
     internal static class WavetableFactory
     {
-        /// <summary>
-        /// Vypočítá hodnotu wavetablu v rozmezí -1 až 1 pro zadanou fázi.
-        /// </summary>
-        /// <param name="wavetable">Zvolený typ průběhu.</param>
-        /// <param name="faze">Fáze průběhu v rozmezí 0 až 1, kde 0 představuje začátek periody.</param>
-        /// <returns>Hodnota vzorku v rozmezí -1 až 1.</returns>
+        // Vrátí hodnotu wavetablu v rozmezí -1 až 1 pro fázi 0 až 1.
         public static double Vzorek(Wavetable wavetable, double faze)
         {
             switch (wavetable)
@@ -52,11 +36,7 @@ namespace AudioGenerator
             }
         }
 
-        /// <summary>
-        /// Vrací textový název wavetablu vhodný pro zobrazení v nabídce.
-        /// </summary>
-        /// <param name="wavetable">Zvolený typ průběhu.</param>
-        /// <returns>Název wavetablu.</returns>
+        // Vrátí textový název wavetablu pro zobrazení v nabídce.
         public static string Nazev(Wavetable wavetable)
         {
             switch (wavetable)

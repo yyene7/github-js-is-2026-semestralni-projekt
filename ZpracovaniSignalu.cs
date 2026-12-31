@@ -2,20 +2,10 @@ using System;
 
 namespace AudioGenerator
 {
-    /// <summary>
-    /// Závěrečné zpracování signálu před uložením do souboru.
-    /// Obsahuje jemné omezení špiček a normalizaci hlasitosti.
-    /// </summary>
+    // Závěrečné zpracování signálu: jemné omezení špiček a normalizace hlasitosti.
     internal static class ZpracovaniSignalu
     {
-        /// <summary>
-        /// Jemně omezí špičky signálu (soft-limiter), aby nedošlo k ostrému ořezu.
-        /// Vzorky pod zvoleným prahem zůstávají nezměněné, vzorky nad prahem
-        /// se plynule stlačí.
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <param name="prah">Hodnota, od které se špičky začínají stlačovat (0 až 1).</param>
-        /// <returns>Vzorky signálu po jemném omezení.</returns>
+        // Jemně omezí špičky signálu; vzorky nad prahem se plynule stlačí (0 až 1).
         public static double[] SoftLimiter(double[] vzorky, double prah)
         {
             double[] vystup = new double[vzorky.Length];
@@ -39,13 +29,7 @@ namespace AudioGenerator
             return vystup;
         }
 
-        /// <summary>
-        /// Normalizuje signál tak, aby jeho nejvyšší vzorek odpovídal zadané
-        /// úrovni v decibelech vůči plné stupnici (dBFS).
-        /// </summary>
-        /// <param name="vzorky">Vstupní vzorky signálu.</param>
-        /// <param name="cilovaUrovenDbfs">Cílová úroveň špičky v dBFS (například -3).</param>
-        /// <returns>Normalizované vzorky signálu.</returns>
+        // Normalizuje signál tak, aby nejvyšší vzorek odpovídal zadané úrovni v dBFS.
         public static double[] Normalizovat(double[] vzorky, double cilovaUrovenDbfs)
         {
             double maximum = 0.0;
