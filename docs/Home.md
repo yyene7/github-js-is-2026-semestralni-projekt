@@ -83,12 +83,12 @@ Ovládání:
 
 Běžný chod – hlavní nabídka:
 
-![Hlavní nabídka](img/bezeny-chod.png)
+![Hlavní nabídka](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/bezeny-chod.png)
 
 Zachycení chybného vstupu – program neskončí, zobrazí červené hlášení a výzvu zopakuje:
 
-![Neplatný vstup – způsob zadání](img/chybny-vstup-1.png)
+![Neplatný vstup – způsob zadání](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/chybny-vstup-1.png)
 
-![Neplatný vstup – wavetable](img/chybny-vstup-2.png)
+![Neplatný vstup – wavetable](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/chybny-vstup-2.png)
 
-![Neplatný vstup – frekvence](img/chybny-vstup-3.png)
+![Neplatný vstup – frekvence](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/chybny-vstup-3.png)
