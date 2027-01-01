@@ -81,11 +81,43 @@ Ovládání:
 3. V průvodci postupně zvolte wavetable, výšku tónu, délku, případné úpravy a název souboru.
 4. Soubor se uloží do složky `vystup` ve formátu `.wav`.
 
-Běžný chod – hlavní nabídka:
+Hlavní nabídka:
 
 ![Hlavní nabídka](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/bezeny-chod.png)
 
-Zachycení chybného vstupu – program neskončí, zobrazí červené hlášení a výzvu zopakuje:
+### Průběh generování krok za krokem
+
+Po spuštění se zobrazí úvodní obrazovka s názvem programu, autorem a verzí. Celý průvodce se spouští volbou `1` v hlavní nabídce.
+
+![Úvodní obrazovka](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/uvodni-obrazovka.png)
+
+**Krok 1 – volba wavetablu.** Uživatel zvolí jeden ze čtyř základních průběhů: sinus, obdélník, trojúhelník nebo pila.
+
+![Krok 1 – volba wavetablu](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/wavetables.png)
+
+**Krok 2 – volba výšky tónu.** Výšku lze zadat dvěma způsoby: výběrem noty ze seznamu, nebo přímým zadáním frekvence v Hz. Při výběru noty program zobrazí nabídku dvanácti not a po zvolení noty i oktávy vypočítá odpovídající frekvenci (na obrázku C1 = 32,70 Hz).
+
+![Krok 2 – volba noty](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/noty.png)
+
+**Krok 3 a 4 – délka tónu a úpravy zvuku.** Ve třetím kroku se zadá délka v sekundách. Ve čtvrtém kroku se vybírají úpravy zvuku (ozvěna, simulace prostoru, ekvalizér, zvýraznění pásma); úpravy se skládají do řetězce a ukončí se volbou `0`.
+
+![Krok 3 a 4 – délka a nabídka úprav](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/krok3-4.png)
+
+**Úprava – ozvěna.** Příklad zadání parametrů jedné úpravy: zpoždění, míra opakování a míra zapojení. Po použití program potvrdí, že byla úprava přidána do řetězce, a nabídne další.
+
+![Úprava – ozvěna](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/uprava-ozvena.png)
+
+**Krok 5 – výsledek a uložení.** Program vypíše souhrn (wavetable, frekvence, délka, počet vzorků a výsledná úroveň) a cestu k vytvořenému souboru `.wav`.
+
+![Krok 5 – výsledek a uložení](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/krok5-ulozeni.png)
+
+**Nápověda.** Volba `2` v hlavní nabídce zobrazí stručné vysvětlení ovládání.
+
+![Nápověda](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/napoveda.png)
+
+### Zachycení chybného vstupu
+
+Neplatný vstup program neukončí; zobrazí červené hlášení a výzvu k opakování.
 
 ![Neplatný vstup – způsob zadání](https://raw.githubusercontent.com/yyene7/github-js-is-2026-semestralni-projekt/main/docs/img/chybny-vstup-1.png)
 
